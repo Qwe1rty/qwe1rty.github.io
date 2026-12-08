@@ -108,7 +108,7 @@ When it's time to commit, the `WriteMap` is ported over to the `NativeTransactio
 
 On transaction start, the read version is assigned by the server and saved in the client for the rest of the transaction. What does it then do for retries?
 
-The Python API[^3] makes it look like it reuses the same transaction handle, it's not unreasonable to look at it and think it's reusing the same version.
+The Python API[^3] appears to reuse the same transaction handle, it's not unreasonable to look at it and think it's keeping the same assigned version.
 
 ```python
 tr = db.create_transaction()

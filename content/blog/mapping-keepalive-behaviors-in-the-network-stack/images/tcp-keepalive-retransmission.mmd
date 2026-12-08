@@ -1,0 +1,36 @@
+stateDiagram-v2
+    direction TB
+
+    state "PROBES IN FLIGHT<br>(TIMER @ KEEPALIVE)" as Probe
+    state "NEW DATA QUEUED/SENT<br>(TIMER @ RTO)" as DataSent
+    state "RETRANSMISSION CYCLE<br>(TIMER @ RTO)" as Retrans
+    state "AWAITING NORMALLY<br>(TIMERS RESET)" as Reset
+    state "CLOSED" as Closed
+
+    [*] --> Probe: keepalive idle elapsed
+
+    Probe --> Reset: any ACK
+    Probe --> Closed: no replies<br>(ETIMEDOUT)
+    Probe --> DataSent: send()
+
+    DataSent --> Reset: data ACK
+    DataSent --> Retrans: retransmission<br>timeout
+
+    Retrans --> Retrans: retransmission<br>timeout
+    Retrans --> Reset: retransmission<br>ACK
+    Retrans --> Closed: no progress<br>(ETIMEDOUT)
+
+%% note right of DataSent
+%%     Keepalive can no longer
+%%     send new probes or
+%%     close the connection.
+%%     Any previous probes
+%%     returning have no effect.
+%% end note
+
+%% note right of Retrans
+%%     After first retransmission,
+%%     connection must have ACK
+%%     from retransmission or
+%%     original send.
+%% end note

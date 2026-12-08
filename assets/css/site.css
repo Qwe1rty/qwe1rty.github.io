@@ -100,3 +100,29 @@ img {
   padding-right: calc(var(--bs-gutter-x, 1.5rem) * 0.5);
   padding-left: calc(var(--bs-gutter-x, 1.5rem) * 0.5);
 }
+
+/* Citations: the footnotes reference section renders smaller than body text.
+   It is hoisted out of the article into the end-of-page block (see single.html). */
+.post .footnotes {
+  font-size: 0.85em;
+}
+
+/* Citations: halve the default (Bootstrap ~1rem) spacing between entries */
+.post .footnotes ol li > p {
+  margin-bottom: 0.5rem;
+}
+
+/* Post page bottom spacing: tags sit closer to prev/next links (1.5rem -> 0.75rem) */
+.post > .tags {
+  padding-bottom: 0.75rem !important;
+}
+
+/* Post page bottom spacing: more air between prev/next links and the separator bar (2x) */
+.post .footnotes > hr {
+  margin-top: 2rem;
+}
+
+/* Blog listing tags: ~20% smaller than the standard badge pills */
+.tags-sm {
+  font-size: 0.8em;
+}

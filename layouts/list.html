@@ -4,12 +4,21 @@
       {{ partial "menu.html" (dict "menuID" "main" "page" .) }}
     </div>
     {{ .Content }}
-    {{ $paginator := .Paginate (where .Data.Pages "Type" "blog") }}
+    {{ $paginator := .Paginate .Data.Pages }}
     {{ range $paginator.Pages }}
     <div class="row mb-3">
       {{ $dateMachine := .Date | time.Format "2006-01-02T15:04:05-07:00" }}
       {{ $dateHuman := .Date | time.Format ":date_long" }}
-      <time class="small" datetime="{{ $dateMachine }}">{{ $dateHuman }}</time>
+      <div class="d-flex justify-content-between align-items-baseline">
+        <time class="small" datetime="{{ $dateMachine }}">{{ $dateHuman }}</time>
+        {{ with .GetTerms "tags" }}
+        <div class="tags tags-sm">
+          {{ range . }}
+          <a class="badge rounded-pill text-uppercase border border-secondary text-secondary bg-transparent" href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>
+          {{ end }}
+        </div>
+        {{ end }}
+      </div>
       <h2 class="h5 list-post-title"><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></h2>
       {{ if .Site.Params.showPostsSummary }}
       <p class="small opacity-75 post-summary">
@@ -18,7 +27,6 @@
       {{ end }}
     </div>
     {{ end }}
-    {{ $paginator := .Paginator }}
     {{ if gt $paginator.TotalPages 1 }}
     <nav aria-label="breadcrumb">
       <ol class="breadcrumb">

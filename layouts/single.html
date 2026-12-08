@@ -37,14 +37,25 @@
         {{ .TableOfContents }}
       </div>
       {{ end }}
+      {{- $content := .Content }}
+      {{- $footnotes := "" }}
+      {{- with findRE `(?s)<div class="footnotes"[^>]*>.*</div>\s*$` $content 1 }}
+        {{- $footnotes = replaceRE `(?s)^.*<div class="footnotes"[^>]*>(.*)</div>\s*$` "$1" (index . 0) | safeHTML }}
+        {{- $content = replaceRE `(?s)<div class="footnotes"[^>]*>.*</div>\s*$` "" $content | safeHTML }}
+      {{- end }}
       <article>
-        {{ .Content }}
+        {{ $content }}
       </article>
       {{ partial "terms.html" (dict "taxonomy" "tags" "page" .) }}
       {{ partial "post-pagination.html" . }}
       {{ if .Params.comments }}
         {{ partial "comments.html" . }}
       {{ end }}
+      {{- with $footnotes }}
+      <div class="footnotes" role="doc-endnotes">
+        {{ . }}
+      </div>
+      {{- end }}
     </div>
   </div>
   {{ if not .Site.Params.showFooterEverywhere }}
