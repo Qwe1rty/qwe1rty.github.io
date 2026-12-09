@@ -30,7 +30,7 @@ Despite the name, this means that keepalives are dual purposed:
 On Linux, as the main OS for webservers, has this as the default settings for TCP keepalives:
 
 | Socket Option | Description | Default |
-|-----------------|-----------------------------------|---------|
+|---|--- |--- |
 | `SO_KEEPALIVE` | enable keepalive | false |
 | `TCP_KEEPIDLE` | time until first probe (s)  | 7200 |
 | `TCP_KEEPINTVL` | interval between probes (s) | 75 |
@@ -65,7 +65,7 @@ Given the proxy limitation and how outbound sends affect the timer, this is ofte
 **H2/gRPC** is an example of implementing application keepalives, and it is very similar to how TCP keepalives work mechanically. Once a period of inactivity is reached, a PING frame is sent to confirm liveness with the connection being terminated on timeout. Though in this case, since multiple H2 requests/streams can share a connection, all of them are terminated at once along with the connection itself.
 
 | Connection Option | Description                       | Client Default |
-|---------------------------|-----------------------------------------------|----------------------|
+|---|--- |--- |
 | `KEEPALIVE_TIME`  | interval between probes (ms)                  | infinite (disabled)  |
 | `KEEPALIVE_TIMEOUT`  | timeout for failed probe (ms)| 20000    |
 | `KEEPALIVE_WITHOUT_CALLS` | allow pings without open requests | false |
@@ -92,9 +92,9 @@ Across the major backend languages the default TCP settings look like this:
 
 | Language | Implementation | Keepalive Enabled? | Keepalive Idle/Interval/Count | Effective detection time |
 |---|---|---|---|---|
-| Node.js (v19+) | `node:http` agent  | [Yes](https://nodejs.org/en/blog/release/v19.0.0#https11-keepalive-by-default) | [1/1/10](https://github.com/nodejs/node/blob/v19.0.0/deps/uv/src/unix/tcp.c#L383-L410) | 11s (in-flight), 5s (inactive) |
+| Node.js (v19+) | `node:http` agent  | [Yes](https://nodejs.org/en/blog/release/v19.0.0#https11-keepalive-by-default) | [1/1/10](https://github.com/nodejs/node/blob/v19.0.0/deps/uv/src/unix/tcp.c#L383-L410) | 5-11s |
 | Python | `socket` / `asyncio` | No | 7200/75/9 | 2h11m |
-| Go (v1.13+) | `net`, `http`| [Yes](https://go.dev/doc/go1.13#netpkgnet)| [15/15/9](https://github.com/golang/go/blob/go1.13/src/net/dial.go#L15-L19) | 2.5m|
+| Go (v1.13+) | `net`, `http`| [Yes](https://go.dev/doc/go1.13#netpkgnet)| [15/15/9](https://github.com/golang/go/blob/go1.13/src/net/dial.go#L15-L19) | 2.5m |
 | Java | `java.net.Socket` | No | 7200/75/9 | 2h11m |
 | Rust | `socket2` / Tokio | No | 7200/75/9 | 2h11m |
 | C# / .NET | `System.Net.Sockets` | No | 7200/75/9 | 2h11m |

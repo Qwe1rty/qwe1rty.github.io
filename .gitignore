@@ -3,7 +3,9 @@
 *.excalidraw
 **/test-post
 **/draft-*
+
 LOCAL.md
+AGENTS.md
 
 /public/
 /resources/_gen/

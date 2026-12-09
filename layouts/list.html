@@ -20,9 +20,15 @@
         {{ end }}
       </div>
       <h2 class="h5 list-post-title"><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></h2>
-      {{ if .Site.Params.showPostsSummary }}
+      {{ $summary := "" }}
+      {{ if isset .Params "summary" }}
+        {{ $summary = .Params.summary }}
+      {{ else if isset .Params "description" }}
+        {{ $summary = .Params.description }}
+      {{ end }}
+      {{ if and .Site.Params.showPostsSummary $summary }}
       <p class="small opacity-75 post-summary">
-        {{ .Summary }}
+        {{ $summary }}
       </p>
       {{ end }}
     </div>
