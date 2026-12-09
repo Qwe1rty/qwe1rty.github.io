@@ -1,9 +1,6 @@
-# Hugo build & deploy for GitHub Pages.
-#
-# Live at: https://qwe1rty.github.io/
 name: Build and deploy
 env:
-  HUGO_VERSION: 0.170.0
+  HUGO_VERSION: 0.172.2
   GO_VERSION: 1.27.3
   TZ: Etc/UTC
 on:

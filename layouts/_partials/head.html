@@ -1,5 +1,9 @@
-{{ $title := print (.Site.Params.tabTitle | default .Site.Title) " | " .Title}}
-{{ if .IsHome }}{{ $title = .Site.Params.tabTitle | default .Site.Title }}{{ end }}
+{{ $tabTitle := .Site.Params.tabTitle | default .Site.Title }}
+{{ $title := print $tabTitle " | " .Title}}
+{{ if .IsHome }}{{ $title = print $tabTitle " | About" }}{{ end }}
+{{ if eq .Kind "section" }}{{ $title = print $tabTitle " | Posts" }}{{ end }}
+{{ if eq .Kind "404" }}{{ $title = print $tabTitle " | 404" }}{{ end }}
+{{ if or (eq .Kind "term") (eq .Kind "taxonomy") }}{{ $title = print $tabTitle " | Tags" }}{{ end }}
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">

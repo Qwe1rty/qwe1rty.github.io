@@ -20,11 +20,7 @@
         {{ end }}
       </div>
       <h2 class="h5 list-post-title"><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></h2>
-      {{ if .Site.Params.showPostsSummary }}
-      <p class="small opacity-75 post-summary">
-        {{ .Summary }}
-      </p>
-      {{ end }}
+      {{ partial "post-summary.html" . }}
     </div>
     {{ end }}
     {{ if gt $paginator.TotalPages 1 }}

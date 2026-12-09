@@ -1,0 +1,15 @@
+{{- /* Optional post-summary card for list-type pages, shared by list.html and
+     term.html. Without this, Hugo auto-derives .Summary from the body content
+     and floods the listing with body text. */}}
+{{- $page := . }}
+{{- $summary := "" }}
+{{- if isset $page.Params "summary" }}
+  {{- $summary = $page.Params.summary }}
+{{- else if isset $page.Params "description" }}
+  {{- $summary = $page.Params.description }}
+{{- end }}
+{{- if and $page.Site.Params.showPostsSummary $summary }}
+<p class="small opacity-75 post-summary">
+  {{ $summary }}
+</p>
+{{- end }}

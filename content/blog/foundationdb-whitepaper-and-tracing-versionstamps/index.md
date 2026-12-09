@@ -50,12 +50,12 @@ Assuming storage servers are still up, this is true for snapshot reads but new o
 
 # What about dirty reads?
 
-It's not explicitly stated how transactions above `PEV` are executed, and the question of dirty reads can come up given:
+It's not explicitly stated how transactions above `RV` are executed, and the question of dirty reads can come up given:
 
-1. Recovery process can discard transactions above `PEV` as they're not considered committed.
-2. Read-only transaction commits are effectively a client no-op
+1. Recovery process can discard transactions above `RV` as they're not considered committed.
+2. Read-only commits are a client no-op and won't check again if it's above or below `RV`
 
-If there are write transactions above `PEV`, and you have a higher versioned read transaction, would that imply the possibility of dirty reads?
+If there are other write transactions above `RV`, and you have an even higher versioned read transaction, would that imply the possibility of dirty reading the writes?
 
 FDB prevents this by having the storage servers block these read requests until all transactions before it are committed first. They reach out to log servers to peek at what it's view of the commit version is. This is also described by the developers on the forum:[^2]
 
@@ -65,9 +65,7 @@ FDB prevents this by having the storage servers block these read requests until 
 
 The way FDB stores data for its own internal functions deserves a mention. Many of the cluster operations have to be written somewhere in case they fail, like node exclusion, and FDB doesn't rely on external storage for anything other than backups.
 
-**Special keys** are instead a reserved part of the keyrange that's prefixed with `\xff`. It holds everything from the shard mappings, to temporary operational states, to tenant info.
-
-This lets the internal metadata be versioned by the same sequencing as user requests, and not have to worry about consistency itself. Information like the shards being able to be retrieved in a normal way under `\xff/keyServers/...` is also nice for tooling since not everything is published in places like the status JSON.
+**Special keys** are a reserved part of the keyrange that's prefixed with `\xff`. It holds everything from the shard mappings, to temporary operational states, to tenant info. This lets the internal metadata be versioned by the same sequencing as user requests, and not have to worry about consistency itself. Information like the shards being able to be retrieved in a normal way under `\xff/keyServers/...` is also nice for tooling since not everything is published in places like the status JSON.
 
 **Coordinators** are the main exception because it's below the transaction layer in the stack. They form a Paxos group and decide on cluster metadata things like membership and log topology, which are used before starting the transaction system or the sequencer.
 
@@ -108,7 +106,7 @@ When it's time to commit, the `WriteMap` is ported over to the `NativeTransactio
 
 On transaction start, the read version is assigned by the server and saved in the client for the rest of the transaction. What does it then do for retries?
 
-The Python API[^3] appears to reuse the same transaction handle, it's not unreasonable to look at it and think it's keeping the same assigned version.
+The Python API[^3] reuses the same transaction handle, it's not unreasonable to look at it and think it's keeping the same assigned version.
 
 ```python
 tr = db.create_transaction()
@@ -121,13 +119,14 @@ while True:
         tr.on_error(e).wait()
 ```
 
-Instead, when an error occurs, the `on_error` forwards the error code from the bindings into the client core. Then it'll reset the internal transaction state without invalidating the handler's pointer to it. This prevents the language bindings from implementing the state reset individually, or bubbling up retry mechanics into user logic. It also explains why `SnapshotCache` is reset, since the data was for the previous transaction's version.
+Instead, when an error occurs, calling `on_error` forwards the error code from the bindings into the client core. Then it'll reset the internal transaction state without invalidating the handler's pointer to it. This prevents the language bindings from implementing the state reset individually or bubbling up retry mechanics into user logic. It also explains why `SnapshotCache` is reset, since the data was for the previous transaction's version which cannot be reused.
 
 In version 8.0 the part that resets the read version looks like this:[^4]
 
 ```cpp
 Reference<TransactionState> TransactionState::cloneAndReset(...) const {
-    newState->readVersionFuture = Future<Version>();  // Gets updated read version by server
+    newState->readVersionFuture = Future<Version>();
+    ...
 }
 ```
 
