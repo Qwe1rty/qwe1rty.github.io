@@ -7,7 +7,7 @@ summary = 'SO_KEEPALIVE?'
 tags = ['networks']
 +++
 
-Normal operation assumes that for big web services, some connection will eventually break from middleware affecting traffic or serverside failures. These failures can be completely silent which is where keepalives come in to test the connection, allowing detection. Of course, it was eventually my turn to debug network issues as an introduction to keepalives.
+Normal operation assumes that for big web services, some connection will eventually break from middleware affecting traffic or serverside failures. These failures can be completely silent which is where keepalives come in to test the connection, allowing detection. When it became my turn to debug network issues, it also served as an introduction to keepalives.
 
 # Recap of keepalive
 
