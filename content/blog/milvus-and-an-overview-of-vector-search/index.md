@@ -156,7 +156,7 @@ def search(partitions):
 
 # Deployment watching
 
-With the `docs` dataset being around 60-70MB, we lower the segment sealing point to about 10MB (down from around 123MB by default) through [`dataCoord.segment.maxSize`](https://milvus.io/docs/configure_datacoord.md#dataCoordsegmentmaxSize). This should be enough for distribution take effect.
+With the `docs` dataset being around 60-70MB we lower the segment sealing point to about 10MB through [`dataCoord.segment.maxSize`](https://milvus.io/docs/configure_datacoord.md#dataCoordsegmentmaxSize), down from around 123MB (effective default is 1024MB * 0.12). This should be enough for distribution take effect.
 
 * Cluster configuration
   * 3 query nodes
@@ -164,7 +164,7 @@ With the `docs` dataset being around 60-70MB, we lower the segment sealing point
   * `ChannelLevelScoreBalancer`
 * Created `docs` collection
   * 3 shards
-  * 10MB segment sealing
+  * 10MB effective segment sealing
 
 ![Vector Upsert and Index Build](images/vector-upsert-index-build.png)
 
@@ -200,7 +200,7 @@ segments(8)
  471175221991785574   Flushed      535   10    18  node 37      querynode-33   milvus-querynode-669559f4f-rflsr
 ```
 
-Lastly, for partitions the streaming nodes will split segment building along the partition boundary into two independent segments. Otherwise the post-seal scoring and assignment model remain unchanged. The responsibility of searching partition scoping is handled by shard leaders' by filtering segments outside of the partition.
+Lastly, for partitions the streaming nodes will split segment building along the partition boundary into two independent segments. Otherwise the post-seal scoring and assignment model remain unchanged. The responsibility of searching partition scoping is handled by shard leaders' filtering of segments outside of the partition.
 
 # Thoughts
 

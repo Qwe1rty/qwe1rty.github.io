@@ -131,8 +131,37 @@ img {
 }
 
 /* Arrow is dual-rendition U+2197; VS15 (text presentation) stops iOS
-   fallback fonts picking Apple Color Emoji */
+   fallback fonts picking Apple Color Emoji. The footnotes block is hoisted
+   out of <article> (see single.html), so it gets its own selector. */
 .post article a:not(.footnote-backref)::after,
+.post .footnotes a:not(.footnote-backref)::after,
 footer a::after {
   content: " \2197\FE0E";
+  /* Atomic inline: per CSS spec, text-decoration propagation stops here,
+     so the anchor's underline never paints across the arrow. */
+  display: inline-block;
+  text-decoration: none;
+}
+
+/* Links: raise the arrow like a footnote-ref mark (same values as
+   Bootstrap's sup styling, no number) */
+.post article a:not(.footnote-backref)::after,
+.post .footnotes a:not(.footnote-backref)::after {
+  font-size: 75%;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+  top: -0.5em;
+}
+
+/* Citations: suppress the backref arrow inside the endnotes block only
+   (backrefs render normally elsewhere) */
+.post .footnotes a.footnote-backref {
+  display: none;
+}
+
+/* Footnote reference numbers aren't underlined, matching the arrows;
+   !important beats the theme's global underlined links */
+.post article a.footnote-ref {
+  text-decoration: none !important;
 }
