@@ -3,8 +3,22 @@
 {{- if not $u.IsAbs }}
   {{- $img = .Page.Resources.GetMatch (printf "*%s*" (path.Clean $u.Path)) }}
 {{- end }}
+{{- $isFirst := eq .Ordinal 0 }}
+{{- $loading := cond $isFirst "eager" "lazy" }}
+{{- $fetchpriority := cond $isFirst "high" "auto" }}
 {{- if $img }}
   {{- if eq $img.MediaType.SubType "svg" }}
+    {{- $w := 0 }}
+    {{- $h := 0 }}
+    {{- with findRE `(?s)<svg[^>]*>` $img.Content 1 }}
+      {{- $tag := index . 0 }}
+      {{- with findRE `\swidth="[0-9.]+(?:px)?"` $tag 1 }}
+        {{- $w = replaceRE `[^0-9.]` "" (index . 0) | float | int }}
+      {{- end }}
+      {{- with findRE `\sheight="[0-9.]+(?:px)?"` $tag 1 }}
+        {{- $h = replaceRE `[^0-9.]` "" (index . 0) | float | int }}
+      {{- end }}
+    {{- end }}
     {{- $svg := $img.Content
       | replaceRE "light-dark\\(\\s*#[0-9a-fA-F]+\\s*,\\s*var\\(--ge-light-color,\\s*#[0-9a-fA-F]+\\s*\\)\\)" "#000000"
       | replaceRE "color-scheme:\\s*light dark\\s*;?" ""
@@ -12,9 +26,11 @@
       | resources.FromString (path.Join (path.Dir $img.RelPermalink) (path.Base $img.Name)) }}
 <img
   src="{{ $svg.RelPermalink }}"
+  {{- if gt $w 0 }} width="{{ $w }}"{{ end }}
+  {{- if gt $h 0 }} height="{{ $h }}"{{ end }}
   alt="{{ .PlainText }}"
   {{- with .Title }} title="{{ . }}"{{ end }}
-  loading="lazy" decoding="async">
+  loading="{{ $loading }}" fetchpriority="{{ $fetchpriority }}" decoding="async">
   {{- else }}
 <img
   src="{{ $img.RelPermalink }}"
@@ -22,12 +38,12 @@
   height="{{ $img.Height }}"
   alt="{{ .PlainText }}"
   {{- with .Title }} title="{{ . }}"{{ end }}
-  loading="lazy" decoding="async">
+  loading="{{ $loading }}" fetchpriority="{{ $fetchpriority }}" decoding="async">
   {{- end }}
 {{- else }}
 <img
   src="{{ .Destination | safeURL }}"
   alt="{{ .PlainText }}"
   {{- with .Title }} title="{{ . }}"{{ end }}
-  loading="lazy" decoding="async">
+  loading="{{ $loading }}" fetchpriority="{{ $fetchpriority }}" decoding="async">
 {{- end }}

@@ -4,18 +4,12 @@
         {{ partial "menu.html" (dict "menuID" "main" "page" .) }}
     </div>
 
-    {{ $letters := split "ABCDEFGHIJKLMNOPQRSTUVWXYZ" "" }}
+    {{ with .Content }}{{ . }}{{ end }}
+    <h1 class="h5 mb-3">{{ .Title | humanize }}</h1>
+
     <div class="d-flex flex-column align-items-start">
     {{ range sort .Site.Taxonomies.tags }}
-        {{ $firstChar := substr .Page.Title 0 1 | upper }}
-        {{ if $firstChar | in $letters }}
-            {{ $curLetter := $.Scratch.Get "curLetter" }}
-            {{ if ne $firstChar $curLetter }}
-            {{ $.Scratch.Set "curLetter" $firstChar }}
-                <span class="terms-char pt-2 pb-1">{{ $firstChar }}</span>
-            {{ end }}
-            <a class="badge text-uppercase" href="{{ .Page.RelPermalink }}">{{ .Page.Title }} ({{ .Count }})</a>
-        {{ end }}
+        <h2 class="h5 mb-3"><a class="text-lowercase underline" href="{{ .Page.RelPermalink }}">{{ .Page.Title }} ({{ .Count }})</a></h2>
     {{ end }}
     </div>
 </div>

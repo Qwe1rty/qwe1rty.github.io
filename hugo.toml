@@ -20,7 +20,10 @@ defaultContentLanguage = 'en'
   palette = 'eink'        # alternates: default | dracula | solarized | catpuccin
   showPostsSummary = true
   showThemeNotice = false
-  tabTitle = 'Blog'       # browser-tab <title> prefix (head.html override)
+  authorName = 'qwe1rty'
+  authorUrl = 'https://github.com/Qwe1rty'
+  description = 'Personal notes and dives on infrastructure: distributed systems, databases, and networking'
+  homeTitle = 'Systems, databases & infrastructure | qwe1rty'
 
 [menu]
   [[menu.main]]
@@ -35,11 +38,34 @@ defaultContentLanguage = 'en'
     url = '/blog'
     weight = 2
 
+  # Hidden from the header while there are only a few tags. Re-enable when there are enough posts/tags to justify a /tags index.
+  # [[menu.main]]
+  #   identifier = 'tags'
+  #   name = 'tags'
+  #   url = '/tags/'
+  #   weight = 3
+
   [[menu.main]]
     identifier = 'github'
     name = 'github'
     url = 'https://github.com/Qwe1rty'
-    weight = 3
+    weight = 4
+
+[taxonomies]
+  tag = 'tags'
+
+[mediaTypes]
+  [mediaTypes.'text/plain']
+    suffixes = ['txt']
+
+[outputFormats.llms]
+  mediaType = 'text/plain'
+  baseName = 'llms'
+  isPlainText = true
+  notAlternative = true
+
+[outputs]
+  home = ['HTML', 'RSS', 'llms']
 
 [caches]
   [caches.images]

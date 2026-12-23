@@ -1,6 +1,6 @@
 name: Build and deploy
 env:
-  HUGO_VERSION: 0.172.2
+  HUGO_VERSION: 0.173.0
   GO_VERSION: 1.27.3
   TZ: Etc/UTC
 on:

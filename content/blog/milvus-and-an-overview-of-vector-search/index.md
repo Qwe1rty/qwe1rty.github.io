@@ -13,7 +13,7 @@ I remember when I first looked up what a vector database was and saw a compariso
 
 To scratch the curiosity itch around it, and considering how prominent vector searching is in AI workflows, it was time for a technical look using Milvus as the category's representative.
 
-# What is vector search?
+## What is vector search?
 
 The data model starts with vectors of numbers. Embedding models are trained specifically to translate text into these numerical vectors, and scored by how similar they're able to get the vectors if the text originally shared concepts.
 
@@ -93,7 +93,7 @@ $ python3 milvus-search.py "what country is the Eiffel Tower in?" --limit 1
    ### Search
 ```
 
-# Segments and indexes
+## Segments and indexes
 
 Starting with segments, they're the atomic storage unit. Incoming writes are batched and written to this append only segment, and once the max size is reached the segment is sealed. It can no longer be updated and the data is flushed.
 
@@ -117,7 +117,7 @@ For 2. the calculation taken from the perspective of neighbors helps prevent "ne
 
 To complete the implementation, the insertion algorithm does employ batch insertions to help with efficiency, and per-element locking. The contention is another reason for avoiding hub nodes.
 
-# Data distribution
+## Data distribution
 
 The next question was how is physical distribution of the data handled when load scales up. Here, Milvus follows the Postgres-style definitions of shards and partitions.
 
@@ -154,7 +154,7 @@ def search(partitions):
     return final_results
 ```
 
-# Deployment watching
+## Deployment watching
 
 With the `docs` dataset being around 60-70MB we lower the segment sealing point to about 10MB through [`dataCoord.segment.maxSize`](https://milvus.io/docs/configure_datacoord.md#dataCoordsegmentmaxSize), down from around 123MB (effective default is 1024MB * 0.12). This should be enough for distribution take effect.
 
@@ -202,7 +202,7 @@ segments(8)
 
 Lastly, for partitions the streaming nodes will split segment building along the partition boundary into two independent segments. Otherwise the post-seal scoring and assignment model remain unchanged. The responsibility of searching partition scoping is handled by shard leaders' filtering of segments outside of the partition.
 
-# Thoughts
+## Thoughts
 
 Milvus is a massive system. Looking into the vector-related components was helped by the extensive documentation, and setting up a small example reinforced the concepts to be more concrete.
 

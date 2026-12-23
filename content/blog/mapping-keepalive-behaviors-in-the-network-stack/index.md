@@ -9,7 +9,7 @@ tags = ['networks']
 
 Normal operation assumes that for big web services, some connection will eventually break from middleware affecting traffic or serverside failures. These failures can be completely silent which is where keepalives come in to test the connection, allowing detection. When it became my turn to debug network issues, it also served as an introduction to keepalives.
 
-# Recap of keepalive
+## Recap of keepalive
 
 The way it works is that after an idle period with no traffic received back, probe(s) are sent to see if the server is reachable. If no response was received, the connection is declared dead and closed.
 
@@ -25,7 +25,7 @@ Despite the name, this means that keepalives are dual purposed:
 1. Keep alive unbroken connections
 2. Clean up broken connections
 
-# TCP keepalives
+## TCP keepalives
 
 On Linux, as the main OS for webservers, has this as the default settings for TCP keepalives:
 
@@ -58,7 +58,7 @@ Continuing on scenario 3. to reach a conclusion, what if the network _was_ down 
 
 Once any retransmission occurs, the connection lifespan is controlled by the retransmission clock. The default process usually takes >15m, and if this happens near the end of the keepalive process then it can extend the lifespan of the broken connection until the retransmission fails. Options like `TCP_USER_TIMEOUT`would need to be used to modify this instead.
 
-# Application keepalives
+## Application keepalives
 
 Given the proxy limitation and how outbound sends affect the timer, this is often the more authoritative E2E result if it's available and enabled.
 
@@ -84,7 +84,7 @@ Point 2.'s correlation ensures freshness of the response back. Otherwise if you 
 
 For the most part, the Websocket ecosystem seems to rely on TCP keepalives rather than having application level keepalives.
 
-# The mapping of keepalives
+## The mapping of keepalives
 
 Despite how common overriding the settings are, libraries mostly have the defaults kept as keepalives disabled. The best settings to use can also differ depending on the app so there is no universally agreed on best values to use.
 
@@ -132,7 +132,7 @@ Generally the OS prioritizes the "keeping alive" part. It doesn't take effect wh
 
 The common advice is that if you need it, try to not rely on defaults and set parameters to what works best for the app. Anything from the 10-180s range to complete a full keepalive cycle is probably effective.
 
-# The stacking of keepalives?
+## The stacking of keepalives?
 
 There's major caveats, but it's possible to use both at the same time if you have the option.
 

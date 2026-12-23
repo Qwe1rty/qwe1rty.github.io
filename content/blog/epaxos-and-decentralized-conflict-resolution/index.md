@@ -12,7 +12,7 @@ Most production database systems use leader-based protocols for linearizability.
 
 I decided to check out one of the originals, EPaxos[^1], to get a deeper sense of how it works.
 
-# The sequencing problem
+## The sequencing problem
 
 Leader-based sequencing during normal operation is generally straightforward, its role is to assign unique incrementing (epoch, ballot) numbers to every request. This provides a performance benefit as well as simplifying the log. If there's two requests that modify the same entries, the leader arbitrates an ordering and broadcasts it globally.
 
@@ -20,7 +20,7 @@ Complications instead typically show up in the recovery protocol. It's not guara
 
 The core observation of EPaxos is that if two requests aren't touching the same data, they're commutative and can be run in any order. Instead, track the conflicting requests as part of a dependency graph, and as long as you can keep that graph consistent everywhere, you can control the execution order and guarantee consistency.
 
-# How is the ordering modeled?
+## How is the ordering modeled?
 
 Starting with the conceptual model, keys are the base unit of conflict. If there were 3 requests `[req_a, req_b, req_c]`, where `req_a = write(x, z), req_b = write(z), req_c = write(x, y, z)`, there are two key-level dependencies throughout the requests: x and z.
 
@@ -88,7 +88,7 @@ R1.0 = (seq=1, deps=[0, -1, -1])
 
 Cycle! The sequence number is also equal with only 1 other conflicting event in both cases. The paper does acknowledge that it's possible for both deps/seq to be exactly equal, in which case the executor can choose to apply another arbitrary tie-breaker (that's deterministic and identical at every replica).
 
-# How does the execution and recovery work?
+## How does the execution and recovery work?
 
 Now that the pipeline is defined, the executor can use their `deps` and be topologically sorted into SCCs. Within each, they are then further sorted using the `seq` value for a linear order of commands to be run. This means dependencies have a higher precedence than sequences.
 
@@ -134,7 +134,7 @@ Thus the recovery algorithm is to walk in reverse order through the "checkpoints
         Broadcast No-Op and retry
 ```
 
-# Can we optimize the fast path quorum?
+## Can we optimize the fast path quorum?
 
 The paper then describes an optimization to reduce the fast quorum size from a unanimous `2F` to a lower latency `F + floor((F+1)/2)`.
 
@@ -224,7 +224,7 @@ The final pseudocode of our optimized recovery algorithm:
         Broadcast No-Op and retry
 ```
 
-# Thoughts
+## Thoughts
 
 The algorithm itself is really interesting. Although I did find it harder to reason about scenarios and failure modes vs. leader based protocols.
 

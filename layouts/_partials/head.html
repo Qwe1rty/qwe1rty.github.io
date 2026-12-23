@@ -1,15 +1,60 @@
-{{ $tabTitle := .Site.Params.tabTitle | default .Site.Title }}
-{{ $title := print $tabTitle " | " .Title}}
-{{ if .IsHome }}{{ $title = print $tabTitle " | About" }}{{ end }}
-{{ if eq .Kind "section" }}{{ $title = print $tabTitle " | Posts" }}{{ end }}
-{{ if eq .Kind "404" }}{{ $title = print $tabTitle " | 404" }}{{ end }}
-{{ if or (eq .Kind "term") (eq .Kind "taxonomy") }}{{ $title = print $tabTitle " | Tags" }}{{ end }}
+{{- $brand := .Site.Params.authorName | default "qwe1rty" -}}
+{{- $title := "" -}}
+{{- if .IsHome -}}
+  {{- $title = .Site.Params.homeTitle | default "Systems, databases and infrastructure notes" -}}
+{{- else if eq .Kind "section" -}}
+  {{- $title = printf "%s | %s" (.Params.seoTitle | default "Systems & infrastructure blog posts") $brand -}}
+{{- else if eq .Kind "taxonomy" -}}
+  {{- $title = printf "Browse all posts by tag | %s" $brand -}}
+{{- else if eq .Kind "term" -}}
+  {{- $title = printf "%s blog posts and notes | %s" (.Title | title) $brand -}}
+{{- else if eq .Kind "404" -}}
+  {{- $title = printf "Page not found | %s" $brand -}}
+{{- else -}}
+  {{- $title = printf "%s | %s" .Title $brand -}}
+{{- end -}}
+
+{{- $description := .Description -}}
+{{- if not $description -}}
+  {{- if eq .Kind "term" -}}
+    {{- $description = printf "Posts tagged %s: in-depth notes on systems, databases, networking and vector search." .Title -}}
+  {{- else if eq .Kind "taxonomy" -}}
+    {{- $description = "Browse all posts by tag: distributed systems, databases, networking, vector search and more." -}}
+  {{- else -}}
+    {{- $description = .Site.Params.description -}}
+  {{- end -}}
+{{- end -}}
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
+<meta name="description" content="{{ $description }}">
+<link rel="canonical" href="{{ .Permalink }}">
 <link rel="icon" href="{{ relURL (.Site.Params.favicon | default "favicon.ico") }}" />
-{{ partial "opengraph.html" . }}
+<meta property="og:url" content="{{ .Permalink }}">
+<meta property="og:site_name" content="{{ .Site.Title }}">
+<meta property="og:title" content="{{ $title }}">
+<meta property="og:description" content="{{ $description }}">
+<meta property="og:locale" content="{{ replace (.Site.Language.Locale | default .Site.Language.Lang) "-" "_" }}">
+<meta property="og:type" content="{{ if .IsPage }}article{{ else }}website{{ end }}">
+{{- if .IsPage }}
+<meta property="article:published_time" content="{{ .Date.Format "2006-01-02T15:04:05-07:00" }}">
+<meta property="article:modified_time" content="{{ .Lastmod.Format "2006-01-02T15:04:05-07:00" }}">
+{{- with .Section }}
+<meta property="article:section" content="{{ . }}">
+{{- end }}
+{{- range .Params.tags }}
+<meta property="article:tag" content="{{ . }}">
+{{- end }}
+{{- end }}
+<meta property="og:image" content="{{ "og-image.png" | absURL }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ $title }}">
+<meta name="twitter:description" content="{{ $description }}">
+<meta name="twitter:image" content="{{ "og-image.png" | absURL }}">
 <title>{{ $title }}</title>
+{{ partial "schema.html" (dict "page" . "description" $description) }}
 <link rel="preload" as="font" type="font/woff2" href="{{ relURL "fonts/literata-latin-standard-normal.woff2" }}" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="{{ relURL "fonts/red-hat-mono-latin-wght-normal.woff2" }}" crossorigin>
 {{ with resources.Get "css/bootstrap.min.css" }}

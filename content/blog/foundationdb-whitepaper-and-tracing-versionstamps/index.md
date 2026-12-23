@@ -11,7 +11,7 @@ When I was operating FDB clusters, I learned quickly why everyone at the time wa
 
 I had a lot of questions after reading the paper[^1] initially about the version assignment and how it gets processed throughout the system. What do you mean the log isn't quorum based? What's the recovery procedure like then? And why is there downtime for log failures? I figured it's worth a high level view of how the versions are processed throughout the system.
 
-# The magic of RAM
+## The magic of RAM
 
 The breakthrough is FDB's separation of sequencing, conflict resolution, and durability, which previously was a headache for algorithms to sort out on recovery.
 
@@ -21,7 +21,7 @@ The resolvers receive the transactions next. They keep the last 5s worth of muta
 
 Once the resolver is done, the logs do still need to make it durable. But it's able to do so efficiently because an entire batch of commits can be blindly appended. As a tradeoff, the memory only model means in-flight transactions can pile up which the 5s MVCC helps prevent.
 
-# How does the logging and recovery work?
+## How does the logging and recovery work?
 
 Starting with the logging system, proxy servers fan out to **all** logs in behalf of the client. Every individual log returns their committed version, and the proxy keeps track of the `KCV/KnownCommittedValue` as a watermark of where all logs have persisted the transaction.
 
@@ -48,7 +48,7 @@ One caveat worth mentioning is how in-flight transactions are handled. Write tra
 
 Assuming storage servers are still up, this is true for snapshot reads but new ones will be unable to retrieve a read version.
 
-# What about dirty reads?
+## What about dirty reads?
 
 It's not explicitly stated how transactions above `RV` are executed, and the question of dirty reads can come up given:
 
@@ -61,7 +61,7 @@ FDB prevents this by having the storage servers block these read requests until 
 
 > "The storage server won't persist data that will be rolled back later [...] when peeking data from transaction logs, the TLogPeekReply message contains a minKnownCommittedVersion field, which essentially means any version before or equal to this number has been persisted on 3 logs, thus having no chance of rolling back during recovery"
 
-# How does it store its own internal metadata?
+## How does it store its own internal metadata?
 
 The way FDB stores data for its own internal functions deserves a mention. Many of the cluster operations have to be written somewhere in case they fail, like node exclusion, and FDB doesn't rely on external storage for anything other than backups.
 
@@ -69,7 +69,7 @@ The way FDB stores data for its own internal functions deserves a mention. Many 
 
 **Coordinators** are the main exception because it's below the transaction layer in the stack. They form a Paxos group and decide on cluster metadata things like membership and log topology, which are used before starting the transaction system or the sequencer.
 
-# What is the transaction lifecycle in the client?
+## What is the transaction lifecycle in the client?
 
 While the server handles much of the version mechanics, the rest of the transaction is stored inside the client.
 
@@ -102,7 +102,7 @@ struct RYWTransaction {
 
 When it's time to commit, the `WriteMap` is ported over to the `NativeTransaction`, as a mutation map and the write conflict ranges. The `SnapshotCache` is then deallocated, or reset in case of a retry.
 
-# How do retries work?
+## How do retries work?
 
 On transaction start, the read version is assigned by the server and saved in the client for the rest of the transaction. What does it then do for retries?
 

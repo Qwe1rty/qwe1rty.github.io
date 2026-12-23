@@ -3,6 +3,7 @@
     <div class="row mt-2 mt-lg-5 pt-2 pt-lg-5">
       {{ partial "menu.html" (dict "menuID" "main" "page" .) }}
     </div>
+    <h1 class="visually-hidden">{{ .Title | humanize }}</h1>
     {{ .Content }}
     {{ $paginator := .Paginate .Data.Pages }}
     {{ range $paginator.Pages }}
@@ -19,7 +20,10 @@
         </div>
         {{ end }}
       </div>
-      <h2 class="h5 list-post-title"><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></h2>
+      {{ $linkTitle := .LinkTitle }}
+      {{ if not $linkTitle }}{{ with .File }}{{ $linkTitle = .ContentBaseName | humanize }}{{ end }}{{ end }}
+      {{ if not $linkTitle }}{{ $linkTitle = .Title | humanize }}{{ end }}
+      <h2 class="h5 list-post-title"><a href="{{ .RelPermalink }}">{{ $linkTitle }}</a></h2>
       {{ partial "post-summary.html" . }}
     </div>
     {{ end }}

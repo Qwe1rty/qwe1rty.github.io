@@ -1,0 +1,10 @@
+# {{ .Site.Title }}
+
+> {{ .Site.Params.description }}
+
+## Posts
+{{ range .Site.RegularPages.ByDate.Reverse }}{{ if .Title }}- [{{ .Title }}]({{ .Permalink }}){{ with .Description }}: {{ . }}{{ end }}
+{{ end }}{{ end }}
+## Tags
+{{ range .Site.Taxonomies.tags.ByCount }}- [{{ .Page.Title }}]({{ .Page.Permalink }}) ({{ .Count }})
+{{ end }}

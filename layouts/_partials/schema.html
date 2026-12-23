@@ -1,0 +1,52 @@
+{{- $page := .page -}}
+{{- $description := .description -}}
+{{- $brand := $page.Site.Params.authorName | default "qwe1rty" -}}
+{{- $authorUrl := $page.Site.Params.authorUrl | default "https://github.com/Qwe1rty" -}}
+{{- $author := dict "@type" "Person" "name" $brand "url" $authorUrl -}}
+{{- if $page.IsHome -}}
+  {{- $website := dict
+    "@context" "https://schema.org"
+    "@type" "WebSite"
+    "name" $page.Site.Title
+    "url" $page.Site.Home.Permalink
+    "description" $description
+    "inLanguage" ($page.Site.Language.Locale | default $page.Site.Language.Lang)
+  -}}
+  {{- $person := dict
+    "@context" "https://schema.org"
+    "@type" "Person"
+    "name" $brand
+    "url" $authorUrl
+    "sameAs" (slice $authorUrl)
+  -}}
+  <script type="application/ld+json">{{ $website | jsonify | safeJS }}</script>
+  <script type="application/ld+json">{{ $person | jsonify | safeJS }}</script>
+{{- else if and $page.IsPage (eq $page.Section "blog") -}}
+  {{- $article := dict
+    "@context" "https://schema.org"
+    "@type" "BlogPosting"
+    "headline" $page.Title
+    "description" $description
+    "datePublished" ($page.Date.Format "2006-01-02T15:04:05-07:00")
+    "dateModified" ($page.Lastmod.Format "2006-01-02T15:04:05-07:00")
+    "author" $author
+    "publisher" $author
+    "url" $page.Permalink
+    "mainEntityOfPage" (dict "@type" "WebPage" "@id" $page.Permalink)
+    "inLanguage" ($page.Site.Language.Locale | default $page.Site.Language.Lang)
+  -}}
+  {{- $items := slice
+    (dict "@type" "ListItem" "position" 1 "name" "Home" "item" $page.Site.Home.Permalink)
+  -}}
+  {{- with $page.Site.GetPage "section" "blog" -}}
+    {{- $items = $items | append (dict "@type" "ListItem" "position" 2 "name" "Blog" "item" .Permalink) -}}
+  {{- end -}}
+  {{- $items = $items | append (dict "@type" "ListItem" "position" 3 "name" $page.Title "item" $page.Permalink) -}}
+  {{- $breadcrumb := dict
+    "@context" "https://schema.org"
+    "@type" "BreadcrumbList"
+    "itemListElement" $items
+  -}}
+  <script type="application/ld+json">{{ $article | jsonify | safeJS }}</script>
+  <script type="application/ld+json">{{ $breadcrumb | jsonify | safeJS }}</script>
+{{- end -}}
